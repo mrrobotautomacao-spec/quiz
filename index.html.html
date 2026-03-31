@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizBuilder Pro — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07080f;--surface:#0f1020;--surface2:#161828;--surface3:#1d1f35;
+  --accent:#4f6ef7;--accent2:#8b5cf6;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;
+  --white:#eeeef8;--muted:#6b6b9a;--border:rgba(255,255,255,0.07);
+  --sidebar:240px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--white);min-height:100vh;display:flex;overflow-x:hidden}
+
+/* ─── SIDEBAR ─── */
+.sidebar{
+  width:var(--sidebar);flex-shrink:0;
+  background:var(--surface);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;
+  z-index:50;
+}
+.sidebar-logo{
+  padding:24px 20px;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:10px;
+}
+.logo-icon{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;flex-shrink:0;
+}
+.logo-text{font-family:'Syne',sans-serif;font-weight:800;font-size:1rem}
+.logo-text span{color:var(--accent)}
+.sidebar-nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.nav-section-label{font-size:.65rem;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;padding:8px 8px 4px;margin-top:8px}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 10px;border-radius:10px;
+  font-size:.875rem;color:var(--muted);
+  cursor:pointer;transition:all .18s;
+  border:1px solid transparent;
+  text-decoration:none;
+}
+.nav-item:hover{background:var(--surface2);color:var(--white)}
+.nav-item.active{background:rgba(79,110,247,.12);border-color:rgba(79,110,247,.2);color:var(--white)}
+.nav-item .ni{font-size:1rem;width:20px;text-align:center}
+.sidebar-bottom{padding:16px 12px;border-top:1px solid var(--border)}
+.api-status{
+  display:flex;align-items:center;gap:8px;
+  padding:10px;border-radius:10px;
+  background:var(--surface2);border:1px solid var(--border);
+  font-size:.78rem;color:var(--muted);
+}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);animation:blink 2s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ─── MAIN ─── */
+.main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{
+  position:sticky;top:0;z-index:40;
+  background:rgba(7,8,15,.8);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  padding:0 32px;height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.topbar-title{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:.3rem .8rem;border-radius:100px;
+  font-size:.72rem;font-weight:600;letter-spacing:.05em;
+}
+.badge-blue{background:rgba(79,110,247,.1);border:1px solid rgba(79,110,247,.2);color:var(--accent)}
+.badge-green{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.2);color:var(--green)}
+.badge-amber{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.2);color:var(--amber)}
+
+.content{padding:32px;flex:1}
+
+/* ─── TABS ─── */
+.tabs{display:flex;gap:4px;margin-bottom:28px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px;width:fit-content}
+.tab{
+  padding:.5rem 1.2rem;border-radius:9px;
+  font-size:.85rem;font-weight:500;cursor:pointer;
+  color:var(--muted);transition:all .18s;border:none;background:none;
+  font-family:'DM Sans',sans-serif;
+}
+.tab.active{background:var(--accent);color:#fff;box-shadow:0 4px 14px rgba(79,110,247,.4)}
+
+/* ─── PANEL ─── */
+.panel{display:none}
+.panel.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ─── GRID ─── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+
+/* ─── CARD ─── */
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;overflow:hidden;
+}
+.card-head{
+  padding:18px 22px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.card-title{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.card-body{padding:22px}
+
+/* ─── FORM ─── */
+.form-group{margin-bottom:18px}
+.form-label{display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:7px;letter-spacing:.04em;text-transform:uppercase}
+.form-input,.form-textarea,.form-select{
+  width:100%;padding:11px 14px;
+  background:var(--surface2);border:1.5px solid var(--border);
+  border-radius:10px;color:var(--white);
+  font-family:'DM Sans',sans-serif;font-size:.9rem;
+  outline:none;transition:border-color .2s;
+}
+.form-input:focus,.form-textarea:focus,.form-select:focus{border-color:var(--accent)}
+.form-input::placeholder,.form-textarea::placeholder{color:var(--muted)}
+.form-textarea{resize:vertical;min-height:90px;line-height:1.6}
+.form-select{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6b9a' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+.form-select option{background:var(--surface2)}
+.form-hint{font-size:.75rem;color:var(--muted);margin-top:5px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* ─── IMAGE UPLOAD ─── */
+.upload-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:4px}
+.upload-slot{
+  aspect-ratio:4/3;border-radius:10px;
+  border:1.5px dashed rgba(255,255,255,.12);
+  background:var(--surface2);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;position:relative;overflow:hidden;
+  font-size:.72rem;color:var(--muted);gap:6px;
+}
+.upload-slot:hover{border-color:var(--accent);background:rgba(79,110,247,.06)}
+.upload-slot .slot-num{
+  position:absolute;top:6px;left:8px;
+  font-size:.62rem;font-weight:700;color:var(--accent);
+  background:rgba(79,110,247,.15);border-radius:4px;padding:1px 5px;
+}
+.upload-slot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:9px}
+.upload-slot .remove-img{
+  position:absolute;top:4px;right:4px;
+  width:20px;height:20px;border-radius:50%;
+  background:rgba(239,68,68,.8);border:none;color:#fff;
+  font-size:.7rem;cursor:pointer;display:none;
+  align-items:center;justify-content:center;
+  font-weight:700;
+}
+.upload-slot:hover .remove-img{display:flex}
+input[type=file]{display:none}
+
+/* ─── GENERATE BUTTON ─── */
+.btn-generate{
+  width:100%;padding:15px;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));
+  border:none;border-radius:12px;color:#fff;
+  font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;
+  cursor:pointer;transition:all .22s;
+  box-shadow:0 8px 30px rgba(79,110,247,.35);
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.btn-generate:hover{transform:translateY(-2px);box-shadow:0 14px 40px rgba(79,110,247,.5)}
+.btn-generate:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn{
+  padding:9px 18px;border-radius:9px;border:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:.875rem;font-weight:500;
+  display:inline-flex;align-items:center;gap:7px;transition:all .18s;
+}
+.btn-sm{padding:7px 14px;font-size:.8rem}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#3d5ce6}
+.btn-outline{background:transparent;color:var(--white);border:1px solid var(--border)}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:rgba(239,68,68,.1);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.btn-success{background:rgba(34,197,94,.1);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+
+/* ─── AI LOADING ─── */
+.ai-loading{
+  padding:40px;text-align:center;
+  display:none;
+}
+.ai-loading.show{display:block}
+.ai-spinner{
+  width:60px;height:60px;border-radius:50%;
+  border:3px solid var(--border);border-top-color:var(--accent);
+  animation:spin .7s linear infinite;margin:0 auto 20px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ai-steps{display:flex;flex-direction:column;gap:8px;max-width:300px;margin:20px auto 0;text-align:left}
+.ai-step{
+  display:flex;align-items:center;gap:10px;
+  font-size:.82rem;color:var(--muted);
+  padding:9px 12px;border-radius:8px;
+  background:var(--surface2);border:1px solid var(--border);
+  opacity:0;animation:stepIn .3s forwards;
+}
+.ai-step .si{font-size:.9rem}
+
+/* ─── QUIZ PREVIEW ─── */
+.quiz-result{display:none}
+.quiz-result.show{display:block}
+.step-cards{display:flex;flex-direction:column;gap:12px}
+.step-card{
+  background:var(--surface2);border:1px solid var(--border);border-radius:12px;
+  overflow:hidden;
+}
+.step-card-head{
+  padding:12px 16px;background:rgba(79,110,247,.07);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.step-card-head span{font-size:.8rem;font-weight:600;color:var(--accent)}
+.step-card-body{padding:16px}
+.step-question{font-weight:600;font-size:.95rem;margin-bottom:12px;line-height:1.4}
+.step-sub{font-size:.82rem;color:var(--muted);margin-bottom:12px;line-height:1.5}
+.step-options{display:flex;flex-direction:column;gap:7px}
+.step-option{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 12px;border-radius:8px;
+  background:rgba(255,255,255,.03);border:1px solid var(--border);
+  font-size:.85rem;color:var(--muted);
+}
+.step-image-slot{
+  width:100%;height:100px;border-radius:8px;
+  background:var(--surface);border:1.5px dashed var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.75rem;color:var(--muted);margin-bottom:12px;
+  overflow:hidden;
+}
+.step-image-slot img{width:100%;height:100%;object-fit:cover}
+
+/* ─── LINKS PANEL ─── */
+.link-box{
+  background:var(--surface2);border:1.5px solid var(--border);
+  border-radius:12px;padding:16px;margin-bottom:14px;
+}
+.link-box-label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px;font-weight:600}
+.link-value{
+  display:flex;align-items:center;gap:10px;
+}
+.link-url{
+  flex:1;font-family:'DM Sans',sans-serif;font-size:.85rem;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:9px 12px;color:var(--white);
+  outline:none;
+}
+.copy-btn{
+  padding:9px 14px;border-radius:8px;
+  background:rgba(79,110,247,.12);border:1px solid rgba(79,110,247,.2);
+  color:var(--accent);font-size:.8rem;font-weight:600;cursor:pointer;
+  white-space:nowrap;transition:all .18s;font-family:'DM Sans',sans-serif;
+}
+.copy-btn:hover{background:rgba(79,110,247,.2)}
+.copy-btn.copied{background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.2);color:var(--green)}
+
+/* ─── STATS ─── */
+.stat-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:14px;padding:20px;
+}
+.stat-num{font-family:'Syne',sans-serif;font-size:2rem;font-weight:800;margin-bottom:4px}
+.stat-label{font-size:.82rem;color:var(--muted)}
+.stat-trend{font-size:.78rem;margin-top:6px}
+.trend-up{color:var(--green)}
+.trend-down{color:var(--red)}
+
+/* ─── PRESELL EDITOR ─── */
+.presell-block{
+  background:var(--surface2);border:1.5px solid var(--border);
+  border-radius:12px;padding:18px;margin-bottom:14px;
+}
+.presell-block-title{font-size:.82rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+
+/* ─── DIVIDER ─── */
+.divider{height:1px;background:var(--border);margin:24px 0}
+
+/* ─── TOAST ─── */
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:999;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:14px 18px;
+  display:flex;align-items:center;gap:10px;
+  font-size:.875rem;box-shadow:0 20px 40px rgba(0,0,0,.5);
+  transform:translateY(80px);opacity:0;transition:all .3s;
+  pointer-events:none;
+}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-icon{font-size:1.1rem}
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--surface3);border-radius:10px}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">⚡</div>
+    <div class="logo-text">Quiz<span>Builder</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Principal</div>
+    <a class="nav-item active" onclick="switchTab('config')">
+      <span class="ni">⚙️</span> Configurar Produto
+    </a>
+    <a class="nav-item" onclick="switchTab('quiz')">
+      <span class="ni">🧠</span> Quiz Gerado
+    </a>
+    <a class="nav-item" onclick="switchTab('presell')">
+      <span class="ni">📊</span> Tela de Resultado
+    </a>
+    <a class="nav-item" onclick="switchTab('links')">
+      <span class="ni">🔗</span> Links & Publicar
+    </a>
+    <div class="nav-section-label">Avançado</div>
+    <a class="nav-item" onclick="switchTab('settings')">
+      <span class="ni">🔑</span> API Key
+    </a>
+  </nav>
+  <div class="sidebar-bottom">
+    <div class="api-status">
+      <div class="status-dot" id="apiDot" style="background:var(--muted)"></div>
+      <span id="apiStatusText">Configure a API Key</span>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title" id="topbarTitle">⚙️ Configurar Produto</div>
+    <div class="topbar-right">
+      <span class="badge badge-blue" id="nichoTag">Nicho: —</span>
+      <button class="btn btn-primary btn-sm" onclick="generateQuiz()" id="generateBtn">
+        ✨ Gerar Quiz com IA
+      </button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ══ TAB: CONFIGURAR ══ -->
+    <div class="panel active" id="panel-config">
+      <div class="grid-2" style="gap:24px">
+
+        <!-- Produto -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">📦 Informações do Produto</div>
+          </div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Nicho</label>
+                <select class="form-select" id="nicho" onchange="updateNichoTag()">
+                  <option value="">Selecione...</option>
+                  <option>Emagrecimento</option>
+                  <option>Renda Extra / Digital</option>
+                  <option>Relacionamento</option>
+                  <option>Fitness / Musculação</option>
+                  <option>Finanças Pessoais</option>
+                  <option>Ansiedade / Saúde Mental</option>
+                  <option>Pele / Beleza</option>
+                  <option>Cabelo</option>
+                  <option>Marketing / Vendas</option>
+                  <option>Espiritualidade</option>
+                  <option>Outro</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Público-alvo</label>
+                <input class="form-input" id="publico" placeholder="Ex: mulheres 30-50 anos">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Nome do Produto</label>
+              <input class="form-input" id="produto" placeholder="Ex: Método Lean Fast, Curso Bolso Cheio...">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">O que o produto resolve? (dor principal)</label>
+              <textarea class="form-textarea" id="dor" placeholder="Ex: A pessoa quer emagrecer mas não tem tempo, tem medo de passar fome e já tentou vários métodos que não funcionaram..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Promessa principal do produto</label>
+              <input class="form-input" id="promessa" placeholder="Ex: Emagreça 7kg em 21 dias sem academia">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Diferenciais / Mecanismo único</label>
+              <textarea class="form-textarea" id="diferencial" placeholder="Ex: Protocolo de 3 fases, aprovado por nutricionistas, sem cortar carboidratos..." style="min-height:70px"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Config Quiz + Imagens -->
+        <div style="display:flex;flex-direction:column;gap:20px">
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">🎛️ Configuração do Quiz</div>
+            </div>
+            <div class="card-body">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Nº de Perguntas</label>
+                  <select class="form-select" id="numPerguntas">
+                    <option value="3">3 perguntas</option>
+                    <option value="4" selected>4 perguntas</option>
+                    <option value="5">5 perguntas</option>
+                    <option value="6">6 perguntas</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Tom de voz</label>
+                  <select class="form-select" id="tom">
+                    <option>Empático e acolhedor</option>
+                    <option>Direto e provocador</option>
+                    <option>Motivacional</option>
+                    <option>Clínico / Especialista</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Cor de destaque do quiz</label>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <input type="color" id="corAccent" value="#4f6ef7" style="width:44px;height:36px;border:none;border-radius:8px;cursor:pointer;background:none">
+                  <input class="form-input" id="corHex" value="#4f6ef7" placeholder="#4f6ef7" style="max-width:120px" oninput="syncColor('hex')">
+                  <span style="font-size:.8rem;color:var(--muted)">Cor principal do quiz</span>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Texto do botão final</label>
+                <input class="form-input" id="btnTexto" value="Quero acessar agora 🚀">
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">🖼️ Imagens das Perguntas</div>
+              <span class="badge badge-amber">Upload local</span>
+            </div>
+            <div class="card-body">
+              <p style="font-size:.8rem;color:var(--muted);margin-bottom:12px">Faça upload de 1 imagem por pergunta. Serão convertidas em base64 e incorporadas no quiz.</p>
+              <div class="upload-grid" id="uploadGrid">
+                <!-- gerado por JS -->
+              </div>
+              <input type="file" id="fileInput" accept="image/*" onchange="handleImageUpload(event)">
+              <p class="form-hint" style="margin-top:8px">💡 Recomendado: 800×500px, formato JPG. Você também pode usar URLs externas.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">🔗 Links</div>
+            </div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Link da Página de Vendas</label>
+                <input class="form-input" id="linkVendas" placeholder="https://seusite.com/vendas">
+                <p class="form-hint">Para onde o lead vai após ver o diagnóstico</p>
+              </div>
+              <div class="form-group" style="margin:0">
+                <label class="form-label">Webhook (opcional)</label>
+                <input class="form-input" id="webhook" placeholder="https://hook.zapier.com/...">
+                <p class="form-hint">Receba leads no Zapier, Make, ActiveCampaign etc.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div style="margin-top:24px">
+        <button class="btn-generate" onclick="generateQuiz()" id="generateBtn2">
+          <span id="generateIcon">✨</span>
+          <span id="generateLabel">Gerar Quiz com Inteligência Artificial</span>
+        </button>
+      </div>
+
+      <!-- AI Loading -->
+      <div class="ai-loading" id="aiLoading">
+        <div class="ai-spinner"></div>
+        <div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700">Gerando seu quiz...</div>
+        <p style="font-size:.85rem;color:var(--muted);margin-top:6px">A IA está criando perguntas personalizadas para o seu nicho</p>
+        <div class="ai-steps" id="aiSteps"></div>
+      </div>
+    </div>
+
+    <!-- ══ TAB: QUIZ ══ -->
+    <div class="panel" id="panel-quiz">
+      <div class="quiz-result" id="quizResult">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+          <div>
+            <h2 style="font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800">Quiz Gerado</h2>
+            <p style="font-size:.85rem;color:var(--muted);margin-top:4px">Edite as perguntas, opções e textos diretamente abaixo</p>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-outline" onclick="regenerateQuiz()">🔄 Regenerar</button>
+            <button class="btn btn-primary" onclick="switchTab('links')">Publicar →</button>
+          </div>
+        </div>
+        <div class="step-cards" id="stepCards"></div>
+      </div>
+      <div id="quizEmpty" style="text-align:center;padding:80px 40px;color:var(--muted)">
+        <div style="font-size:3rem;margin-bottom:16px">🧠</div>
+        <div style="font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:var(--white);margin-bottom:8px">Nenhum quiz gerado ainda</div>
+        <p style="font-size:.875rem">Configure seu produto e clique em "Gerar Quiz com IA"</p>
+        <button class="btn btn-primary" style="margin-top:20px" onclick="switchTab('config')">← Configurar produto</button>
+      </div>
+    </div>
+
+    <!-- ══ TAB: PRESELL ══ -->
+    <div class="panel" id="panel-presell">
+      <div class="grid-2" style="gap:24px">
+        <div>
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-head"><div class="card-title">📊 Tela de Resultado / Presell</div></div>
+            <div class="card-body">
+              <div class="form-group">
+                <label class="form-label">Título do diagnóstico</label>
+                <input class="form-input" id="presellTitulo" value="Encontramos o que está te impedindo de avançar.">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Texto de diagnóstico (o problema)</label>
+                <textarea class="form-textarea" id="presellDiag" style="min-height:100px"></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">O que os top performers fazem (checklist)</label>
+                <textarea class="form-textarea" id="presellChecklist" placeholder="Uma linha por item&#10;Outro item aqui&#10;Mais um benefício"></textarea>
+                <p class="form-hint">Uma linha por item da lista</p>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Texto da solução</label>
+                <textarea class="form-textarea" id="presellSolucao" style="min-height:80px"></textarea>
+              </div>
+              <div class="form-group" style="margin:0">
+                <label class="form-label">Texto de urgência</label>
+                <input class="form-input" id="presellUrgencia" value="Oferta com desconto disponível por tempo limitado">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">👁️ Preview do resultado</div></div>
+            <div class="card-body" style="padding:0;overflow:hidden;border-radius:0 0 16px 16px">
+              <iframe id="presellPreview" style="width:100%;height:480px;border:none;background:var(--bg)" srcdoc="<p style='color:#888;padding:20px;font-family:sans-serif'>Gere o quiz primeiro para ver o preview</p>"></iframe>
+            </div>
+          </div>
+          <button class="btn btn-primary" style="width:100%;margin-top:12px;padding:12px;justify-content:center" onclick="updatePresellPreview()">🔄 Atualizar Preview</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TAB: LINKS ══ -->
+    <div class="panel" id="panel-links">
+      <div class="grid-2" style="gap:24px">
+        <div>
+          <div class="card" style="margin-bottom:20px">
+            <div class="card-head">
+              <div class="card-title">🚀 Publicar Quiz</div>
+              <span class="badge badge-green">Plug and Play</span>
+            </div>
+            <div class="card-body">
+              <p style="font-size:.875rem;color:var(--muted);margin-bottom:20px;line-height:1.6">
+                Seu quiz é um arquivo HTML autocontido. Faça o download e hospede onde quiser — GitHub Pages, Netlify, seu próprio servidor — gratuitamente.
+              </p>
+
+              <div class="link-box">
+                <div class="link-box-label">📥 Download do Quiz</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <button class="btn btn-primary" onclick="downloadQuiz()">⬇️ Baixar quiz.html</button>
+                  <button class="btn btn-outline" onclick="previewQuiz()">👁️ Preview</button>
+                </div>
+              </div>
+
+              <div class="link-box">
+                <div class="link-box-label">🔗 Link do Quiz (após hospedar)</div>
+                <div class="link-value">
+                  <input class="link-url" id="quizUrl" placeholder="https://seudominio.com/quiz.html" oninput="updateLinks()">
+                  <button class="copy-btn" onclick="copyLink('quizUrl')">Copiar</button>
+                </div>
+                <p style="font-size:.72rem;color:var(--muted);margin-top:6px">Cole este link nos seus anúncios (Meta Ads, Google Ads)</p>
+              </div>
+
+              <div class="link-box">
+                <div class="link-box-label">🛒 Link da Página de Vendas</div>
+                <div class="link-value">
+                  <input class="link-url" id="vendasUrl" placeholder="https://seudominio.com/vendas" oninput="document.getElementById('linkVendas').value=this.value">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div class="card-title">☁️ Hospedar de graça (guia rápido)</div></div>
+            <div class="card-body">
+              <div style="display:flex;flex-direction:column;gap:10px">
+                <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px">
+                  <div style="font-size:.85rem;font-weight:600;margin-bottom:4px">🟢 Netlify Drop (mais fácil)</div>
+                  <div style="font-size:.78rem;color:var(--muted);line-height:1.5">1. Baixe o quiz.html<br>2. Acesse app.netlify.com/drop<br>3. Arraste o arquivo → link gerado na hora</div>
+                </div>
+                <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px">
+                  <div style="font-size:.85rem;font-weight:600;margin-bottom:4px">🐙 GitHub Pages (grátis)</div>
+                  <div style="font-size:.78rem;color:var(--muted);line-height:1.5">1. Crie um repo no GitHub<br>2. Faça upload do quiz.html<br>3. Ative GitHub Pages nas configurações</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">📋 Checklist de publicação</div></div>
+            <div class="card-body">
+              <div style="display:flex;flex-direction:column;gap:10px" id="checklist">
+                <!-- gerado por JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ TAB: SETTINGS ══ -->
+    <div class="panel" id="panel-settings">
+      <div style="max-width:560px">
+        <div class="card">
+          <div class="card-head"><div class="card-title">🔑 Chave de API — Anthropic Claude</div></div>
+          <div class="card-body">
+            <p style="font-size:.875rem;color:var(--muted);margin-bottom:18px;line-height:1.6">
+              Para gerar os quizzes automaticamente com IA, você precisa de uma chave da API Anthropic. A chave fica salva apenas no seu navegador (localStorage).
+            </p>
+            <div class="form-group">
+              <label class="form-label">API Key</label>
+              <input class="form-input" id="apiKey" type="password" placeholder="sk-ant-api...">
+              <p class="form-hint">Obtenha sua chave em: console.anthropic.com → API Keys</p>
+            </div>
+            <button class="btn btn-primary" onclick="saveApiKey()" style="margin-bottom:16px">💾 Salvar chave</button>
+            <div style="background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.18);border-radius:10px;padding:14px;font-size:.8rem;color:rgba(245,158,11,.85);line-height:1.6">
+              ⚠️ <b>Atenção:</b> Nunca compartilhe sua API Key. Se usar em produção, prefira gerar via backend. Esta ferramenta é para uso pessoal/desenvolvimento.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toastIcon">✅</span>
+  <span id="toastMsg">Copiado!</span>
+</div>
+
+<!-- PREVIEW MODAL -->
+<div id="previewModal" style="display:none;position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.85);backdrop-filter:blur(8px);align-items:center;justify-content:center">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:20px;width:480px;max-height:90vh;overflow:hidden;display:flex;flex-direction:column">
+    <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+      <span style="font-family:'Syne',sans-serif;font-weight:700">Preview do Quiz</span>
+      <button onclick="closePreview()" style="background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer">✕</button>
+    </div>
+    <iframe id="previewFrame" style="flex:1;border:none;min-height:600px"></iframe>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────────────────────
+let generatedQuiz = null;
+let uploadedImages = {}; // {slotIndex: dataURL}
+let currentUploadSlot = null;
+let apiKey = localStorage.getItem('qb_apikey') || '';
+
+// ─── INIT ─────────────────────────────────────────────────────────────────
+window.onload = () => {
+  if (apiKey) {
+    document.getElementById('apiKey').value = apiKey;
+    updateApiStatus(true);
+  }
+  renderUploadSlots(4);
+  renderChecklist();
+};
+
+// ─── TABS ─────────────────────────────────────────────────────────────────
+const tabTitles = {
+  config: '⚙️ Configurar Produto',
+  quiz: '🧠 Quiz Gerado',
+  presell: '📊 Tela de Resultado',
+  links: '🔗 Links & Publicar',
+  settings: '🔑 API Key',
+};
+function switchTab(tab) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  document.querySelectorAll('.nav-item')[
+    ['config','quiz','presell','links','settings'].indexOf(tab)
+  ]?.classList.add('active');
+  document.getElementById('topbarTitle').textContent = tabTitles[tab];
+}
+
+// ─── API KEY ───────────────────────────────────────────────────────────────
+function saveApiKey() {
+  apiKey = document.getElementById('apiKey').value.trim();
+  localStorage.setItem('qb_apikey', apiKey);
+  updateApiStatus(!!apiKey);
+  toast('✅', 'API Key salva com sucesso!');
+}
+function updateApiStatus(ok) {
+  const dot = document.getElementById('apiDot');
+  const txt = document.getElementById('apiStatusText');
+  dot.style.background = ok ? 'var(--green)' : 'var(--muted)';
+  txt.textContent = ok ? 'API conectada' : 'Configure a API Key';
+}
+
+// ─── NICHO TAG ─────────────────────────────────────────────────────────────
+function updateNichoTag() {
+  const v = document.getElementById('nicho').value;
+  document.getElementById('nichoTag').textContent = 'Nicho: ' + (v || '—');
+  renderUploadSlots(parseInt(document.getElementById('numPerguntas').value));
+}
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('numPerguntas')?.addEventListener('change', () => {
+    renderUploadSlots(parseInt(document.getElementById('numPerguntas').value));
+  });
+});
+
+// ─── COLOR SYNC ────────────────────────────────────────────────────────────
+document.addEventListener('change', e => {
+  if (e.target.id === 'corAccent') {
+    document.getElementById('corHex').value = e.target.value;
+  }
+});
+function syncColor(from) {
+  if (from === 'hex') {
+    const v = document.getElementById('corHex').value;
+    if (/^#[0-9a-f]{6}$/i.test(v)) document.getElementById('corAccent').value = v;
+  }
+}
+
+// ─── UPLOAD SLOTS ──────────────────────────────────────────────────────────
+function renderUploadSlots(n) {
+  const grid = document.getElementById('uploadGrid');
+  grid.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const slot = document.createElement('div');
+    slot.className = 'upload-slot';
+    slot.dataset.slot = i;
+    slot.onclick = () => triggerUpload(i);
+    slot.innerHTML = `
+      <span class="slot-num">Q${i+1}</span>
+      ${uploadedImages[i] ? `<img src="${uploadedImages[i]}">` : `<span style="font-size:1.4rem">📷</span><span>Upload</span>`}
+      ${uploadedImages[i] ? `<button class="remove-img" onclick="removeImage(event,${i})">✕</button>` : ''}
+    `;
+    grid.appendChild(slot);
+  }
+}
+function triggerUpload(slotIdx) {
+  currentUploadSlot = slotIdx;
+  document.getElementById('fileInput').click();
+}
+function handleImageUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    uploadedImages[currentUploadSlot] = ev.target.result;
+    renderUploadSlots(parseInt(document.getElementById('numPerguntas').value));
+    toast('🖼️', `Imagem Q${currentUploadSlot+1} carregada!`);
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+function removeImage(e, idx) {
+  e.stopPropagation();
+  delete uploadedImages[idx];
+  renderUploadSlots(parseInt(document.getElementById('numPerguntas').value));
+}
+
+// ─── GENERATE QUIZ ─────────────────────────────────────────────────────────
+async function generateQuiz() {
+  const apiKeyVal = document.getElementById('apiKey').value.trim() || apiKey;
+  if (!apiKeyVal) {
+    toast('⚠️', 'Configure sua API Key primeiro!');
+    switchTab('settings');
+    return;
+  }
+
+  const nicho = document.getElementById('nicho').value;
+  const produto = document.getElementById('produto').value;
+  const publico = document.getElementById('publico').value;
+  const dor = document.getElementById('dor').value;
+  const promessa = document.getElementById('promessa').value;
+  const diferencial = document.getElementById('diferencial').value;
+  const numQ = document.getElementById('numPerguntas').value;
+  const tom = document.getElementById('tom').value;
+
+  if (!nicho || !produto || !dor) {
+    toast('⚠️', 'Preencha nicho, produto e dor principal!');
+    return;
+  }
+
+  // Show loading
+  document.getElementById('aiLoading').classList.add('show');
+  document.getElementById('generateBtn').disabled = true;
+  document.getElementById('generateBtn2').disabled = true;
+  document.getElementById('generateIcon').textContent = '⏳';
+  document.getElementById('generateLabel').textContent = 'Gerando...';
+
+  const aiSteps = [
+    '🧠 Analisando nicho e público...',
+    '🎯 Criando perguntas estratégicas...',
+    '💬 Escrevendo textos persuasivos...',
+    '📊 Montando diagnóstico personalizado...',
+    '✅ Finalizando quiz...'
+  ];
+  const stepsDiv = document.getElementById('aiSteps');
+  stepsDiv.innerHTML = '';
+  aiSteps.forEach((s, i) => {
+    const el = document.createElement('div');
+    el.className = 'ai-step';
+    el.style.animationDelay = (i * 0.5) + 's';
+    el.innerHTML = `<span class="si">${s.split(' ')[0]}</span> <span>${s.split(' ').slice(1).join(' ')}</span>`;
+    stepsDiv.appendChild(el);
+  });
+
+  const prompt = `Você é um especialista em copywriting e funis de vendas no mercado brasileiro.
+
+Crie um quiz funil de vendas em JSON com EXATAMENTE ${numQ} perguntas para o seguinte produto:
+
+NICHO: ${nicho}
+PRODUTO: ${produto}
+PÚBLICO-ALVO: ${publico || 'Não especificado'}
+DOR PRINCIPAL: ${dor}
+PROMESSA: ${promessa}
+DIFERENCIAIS: ${diferencial}
+TOM: ${tom}
+
+Retorne APENAS o JSON abaixo, sem explicações, sem markdown:
+
+{
+  "quiz": [
+    {
+      "badge": "Etapa 1 — [tema]",
+      "question": "Pergunta aqui (tocando na dor, tom ${tom})",
+      "sub": "Frase de empatia/contexto curta",
+      "options": [
+        {"icon": "emoji", "text": "Opção 1"},
+        {"icon": "emoji", "text": "Opção 2"},
+        {"icon": "emoji", "text": "Opção 3"},
+        {"icon": "emoji", "text": "Opção 4"}
+      ]
+    }
+  ],
+  "captura": {
+    "titulo": "Título chamativo antes de mostrar diagnóstico",
+    "subtitulo": "Frase de expectativa"
+  },
+  "loading": [
+    "Texto item loading 1",
+    "Texto item loading 2",
+    "Texto item loading 3",
+    "Texto item loading 4"
+  ],
+  "diagnostico": {
+    "titulo": "Título poderoso do diagnóstico",
+    "subtitulo": "Subtítulo",
+    "problema": "Parágrafo explicando o problema (2-3 frases, use **negrito** para destacar)",
+    "checklist": [
+      "Item 1 do que os melhores fazem",
+      "Item 2",
+      "Item 3",
+      "Item 4"
+    ],
+    "solucao": "Parágrafo apresentando a solução (mencione o produto ${produto})",
+    "urgencia": "Texto de escassez/urgência curto"
+  }
+}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKeyVal,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2500,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+
+    let raw = data.content[0].text.trim();
+    raw = raw.replace(/```json|```/g, '').trim();
+    generatedQuiz = JSON.parse(raw);
+
+    renderGeneratedQuiz();
+    fillPresellFields();
+    renderChecklist();
+    toast('✅', 'Quiz gerado com sucesso!');
+    switchTab('quiz');
+
+  } catch (err) {
+    toast('❌', 'Erro: ' + err.message.slice(0, 60));
+    console.error(err);
+  } finally {
+    document.getElementById('aiLoading').classList.remove('show');
+    document.getElementById('generateBtn').disabled = false;
+    document.getElementById('generateBtn2').disabled = false;
+    document.getElementById('generateIcon').textContent = '✨';
+    document.getElementById('generateLabel').textContent = 'Gerar Quiz com Inteligência Artificial';
+  }
+}
+
+function regenerateQuiz() {
+  switchTab('config');
+  generateQuiz();
+}
+
+// ─── RENDER GENERATED QUIZ ─────────────────────────────────────────────────
+function renderGeneratedQuiz() {
+  document.getElementById('quizEmpty').style.display = 'none';
+  document.getElementById('quizResult').classList.add('show');
+  const container = document.getElementById('stepCards');
+  container.innerHTML = '';
+
+  generatedQuiz.quiz.forEach((q, i) => {
+    const imgSrc = uploadedImages[i] || '';
+    const card = document.createElement('div');
+    card.className = 'step-card';
+    card.innerHTML = `
+      <div class="step-card-head">
+        <span>${q.badge}</span>
+        <div style="display:flex;gap:6px">
+          <span class="badge badge-blue" style="font-size:.65rem">Pergunta ${i+1}</span>
+        </div>
+      </div>
+      <div class="step-card-body">
+        <div class="step-image-slot" id="imgSlot${i}">
+          ${imgSrc ? `<img src="${imgSrc}">` : `<span>📷 Nenhuma imagem — Q${i+1}</span>`}
+        </div>
+        <div class="form-group">
+          <label class="form-label">Pergunta</label>
+          <input class="form-input" value="${escHtml(q.question)}" onchange="updateQuizField(${i},'question',this.value)">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Texto de contexto</label>
+          <input class="form-input" value="${escHtml(q.sub)}" onchange="updateQuizField(${i},'sub',this.value)">
+        </div>
+        <label class="form-label">Opções</label>
+        <div class="step-options">
+          ${q.options.map((o, oi) => `
+            <div class="step-option" style="gap:8px">
+              <input value="${o.icon}" style="width:38px;text-align:center;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:4px;color:var(--white);font-size:.9rem" onchange="updateOption(${i},${oi},'icon',this.value)">
+              <input value="${escHtml(o.text)}" style="flex:1;background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--white);font-size:.85rem;font-family:'DM Sans',sans-serif;outline:none" onchange="updateOption(${i},${oi},'text',this.value)">
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function updateQuizField(qi, field, val) {
+  if (generatedQuiz) generatedQuiz.quiz[qi][field] = val;
+}
+function updateOption(qi, oi, field, val) {
+  if (generatedQuiz) generatedQuiz.quiz[qi].options[oi][field] = val;
+}
+function escHtml(str) {
+  return String(str||'').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+}
+
+// ─── PRESELL FIELDS ────────────────────────────────────────────────────────
+function fillPresellFields() {
+  if (!generatedQuiz) return;
+  const d = generatedQuiz.diagnostico;
+  document.getElementById('presellTitulo').value = d.titulo || '';
+  document.getElementById('presellDiag').value = (d.problema || '').replace(/\*\*/g,'');
+  document.getElementById('presellChecklist').value = (d.checklist || []).join('\n');
+  document.getElementById('presellSolucao').value = d.solucao || '';
+  document.getElementById('presellUrgencia').value = d.urgencia || '';
+}
+
+function updatePresellPreview() {
+  const html = buildQuizHTML();
+  if (!html) { toast('⚠️', 'Gere o quiz primeiro!'); return; }
+  document.getElementById('presellPreview').srcdoc = html;
+  toast('👁️', 'Preview atualizado!');
+}
+
+// ─── BUILD QUIZ HTML ───────────────────────────────────────────────────────
+function buildQuizHTML() {
+  if (!generatedQuiz) return null;
+
+  const cor = document.getElementById('corAccent').value || '#4f6ef7';
+  const btnTexto = document.getElementById('btnTexto').value || 'Quero acessar agora 🚀';
+  const linkVendas = document.getElementById('linkVendas').value || document.getElementById('vendasUrl')?.value || '#';
+  const webhook = document.getElementById('webhook').value || '';
+  const produtoNome = document.getElementById('produto').value;
+
+  const presellTitulo = document.getElementById('presellTitulo').value;
+  const presellDiag = document.getElementById('presellDiag').value;
+  const presellChecklist = document.getElementById('presellChecklist').value.split('\n').filter(Boolean);
+  const presellSolucao = document.getElementById('presellSolucao').value;
+  const presellUrgencia = document.getElementById('presellUrgencia').value;
+
+  const captura = generatedQuiz.captura || {};
+  const loading = generatedQuiz.loading || ['Analisando perfil...','Cruzando dados...','Mapeando padrão...','Diagnóstico pronto ✓'];
+
+  const quizSteps = generatedQuiz.quiz.map((q, i) => {
+    const imgSrc = uploadedImages[i] || 'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=800&q=60';
+    return { ...q, image: imgSrc };
+  });
+
+  const quizJson = JSON.stringify(quizSteps);
+  const checklistHtml = presellChecklist.map(item =>
+    `<li><div class="check-icon">✓</div><span>${item}</span></li>`
+  ).join('');
+
+  return `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnóstico — ${produtoNome}</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--accent:${cor};--bg:#07080f;--surface:#0f1020;--surface2:#161828;--white:#eeeef8;--muted:#6b6b9a;--border:rgba(255,255,255,0.07);--green:#22c55e}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--white);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:0;overflow-x:hidden}
+.topbar{width:100%;max-width:540px;padding:24px 20px 0}
+.topbar-label{text-align:center;font-size:.72rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);background:color-mix(in srgb, var(--accent) 12%, transparent);border:1px solid color-mix(in srgb, var(--accent) 25%, transparent);border-radius:100px;display:inline-block;padding:.3rem 1rem;margin-bottom:14px}
+.pw{width:100%;background:rgba(255,255,255,.06);border-radius:100px;height:5px;overflow:hidden}
+.pb{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#8b5cf6));transition:width .5s cubic-bezier(.4,0,.2,1);box-shadow:0 0 10px color-mix(in srgb,var(--accent) 60%,transparent)}
+.pi{display:flex;justify-content:space-between;font-size:.72rem;color:var(--muted);margin-top:8px}
+.card{width:100%;max-width:540px;background:var(--surface);border:1px solid var(--border);border-radius:24px;overflow:hidden;margin:18px 0 40px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:cardIn .4s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes cardIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.ci{position:relative;overflow:hidden}
+.ci img{width:100%;height:210px;object-fit:cover;display:block}
+.ci::after{content:'';position:absolute;bottom:0;left:0;right:0;height:80px;background:linear-gradient(transparent,var(--surface))}
+.cb{padding:26px 26px 30px}
+.sb{display:inline-flex;align-items:center;gap:6px;font-size:.72rem;color:var(--muted);margin-bottom:14px}
+.sd{width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.q{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:700;line-height:1.3;margin-bottom:8px}
+.qs{font-size:.875rem;color:var(--muted);line-height:1.55;margin-bottom:22px}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{background:var(--surface2);border:1.5px solid var(--border);border-radius:14px;padding:15px 17px;display:flex;align-items:center;gap:13px;cursor:pointer;transition:all .2s;text-align:left;color:var(--white);font-family:'DM Sans',sans-serif;font-size:.92rem;width:100%;position:relative;overflow:hidden}
+.opt:hover{border-color:color-mix(in srgb,var(--accent) 60%,transparent);transform:translateX(4px)}
+.oi{width:36px;height:36px;border-radius:9px;flex-shrink:0;background:rgba(255,255,255,.05);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1rem}
+.cf{border-top:1px solid var(--border);padding:14px 24px;display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.02)}
+.cft{font-size:.78rem;color:var(--muted);line-height:1.4}
+/* Capture */
+.cap{padding:32px 26px;text-align:center}
+.cav{width:66px;height:66px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#8b5cf6);margin:0 auto 18px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;box-shadow:0 10px 36px color-mix(in srgb,var(--accent) 40%,transparent)}
+.cap h2{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;margin-bottom:8px}
+.cap p{font-size:.875rem;color:var(--muted);margin-bottom:24px;line-height:1.6}
+.iw{position:relative;margin-bottom:10px}
+.ii{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:.95rem;color:var(--muted)}
+.fi{width:100%;padding:13px 14px 13px 42px;background:var(--surface2);border:1.5px solid var(--border);border-radius:11px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:.9rem;outline:none;transition:border-color .2s}
+.fi:focus{border-color:var(--accent)}
+.fi::placeholder{color:var(--muted)}
+.bc{width:100%;padding:15px;background:linear-gradient(135deg,var(--accent),#8b5cf6);border:none;border-radius:13px;color:#fff;font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;box-shadow:0 8px 26px color-mix(in srgb,var(--accent) 40%,transparent);margin-top:4px}
+.bc:hover{transform:translateY(-2px)}
+.pn{font-size:.74rem;color:var(--muted);margin-top:12px;display:flex;align-items:center;justify-content:center;gap:5px}
+/* Loading */
+.ls{padding:56px 26px;text-align:center}
+.sp{width:68px;height:68px;border-radius:50%;border:3px solid var(--border);border-top-color:var(--accent);animation:spin .75s linear infinite;margin:0 auto 24px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ls h2{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;margin-bottom:8px}
+.lis{margin-top:24px;text-align:left;display:flex;flex-direction:column;gap:9px}
+.li{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--surface2);border:1px solid var(--border);border-radius:10px;font-size:.835rem;color:var(--muted);opacity:0;animation:fi2 .4s forwards}
+@keyframes fi2{to{opacity:1}}
+.ld{width:7px;height:7px;border-radius:50%;background:var(--accent);flex-shrink:0}
+/* Result */
+.rb{display:inline-flex;align-items:center;gap:7px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);border-radius:100px;padding:.35rem .9rem;font-size:.73rem;font-weight:600;color:var(--green);margin-bottom:18px}
+.rt{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;line-height:1.2;margin-bottom:6px;padding:0 26px;text-align:center}
+.rs{font-size:.875rem;color:var(--muted);text-align:center;padding:0 26px;margin-bottom:20px;line-height:1.6}
+.ri{width:100%;height:180px;object-fit:cover;display:block}
+.rsec{padding:22px 26px;border-top:1px solid var(--border)}
+.rst{font-family:'Syne',sans-serif;font-size:.95rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:7px}
+.db{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.18);border-radius:13px;padding:16px;margin-bottom:12px}
+.db p{font-size:.875rem;color:rgba(245,245,248,.8);line-height:1.65}
+.db p+p{margin-top:8px}
+.sb2{background:color-mix(in srgb,var(--accent) 7%,transparent);border:1px solid color-mix(in srgb,var(--accent) 20%,transparent);border-radius:13px;padding:16px}
+.sb2 p{font-size:.875rem;color:rgba(245,245,248,.8);line-height:1.65}
+.cl{list-style:none;display:flex;flex-direction:column;gap:9px}
+.cl li{display:flex;align-items:flex-start;gap:9px;font-size:.85rem;color:rgba(245,245,248,.8);line-height:1.5}
+.ci2{width:21px;height:21px;border-radius:50%;background:rgba(34,197,94,.14);border:1px solid rgba(34,197,94,.28);display:flex;align-items:center;justify-content:center;font-size:.68rem;color:var(--green);flex-shrink:0;margin-top:1px}
+.rcs{padding:0 26px 28px}
+.rc{width:100%;padding:17px;background:linear-gradient(135deg,#22c55e,#16a34a);border:none;border-radius:14px;color:#fff;font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:800;cursor:pointer;transition:all .2s;box-shadow:0 8px 28px rgba(34,197,94,.32);line-height:1.2}
+.rc:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(34,197,94,.42)}
+.rc small{display:block;font-size:.73rem;font-weight:400;opacity:.8;margin-top:2px}
+.ub{background:rgba(239,68,68,.09);border:1px solid rgba(239,68,68,.18);border-radius:11px;padding:11px 14px;display:flex;align-items:center;gap:9px;font-size:.8rem;color:rgba(239,68,68,.9);margin-bottom:14px}
+.ud{width:7px;height:7px;border-radius:50%;background:#ef4444;animation:pulse 1.4s ease-in-out infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.7)}}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div style="display:flex;justify-content:center;margin-bottom:10px">
+    <div class="topbar-label">🎯 Diagnóstico Gratuito</div>
+  </div>
+  <div class="pw"><div class="pb" id="pb"></div></div>
+  <div class="pi"><span id="pl">Pergunta 1 de ${quizSteps.length}</span><span id="pp">0%</span></div>
+</div>
+
+<div class="card" id="qCard">
+  <div class="ci" id="qImgWrap"><img id="qImg" src="" alt=""></div>
+  <div class="cb">
+    <div class="sb"><div class="sd"></div><span id="qBadge"></span></div>
+    <h2 class="q" id="qQ"></h2>
+    <p class="qs" id="qS"></p>
+    <div class="opts" id="qOpts"></div>
+  </div>
+  <div class="cf"><span>🔒</span><div class="cft"><b style="color:rgba(255,255,255,.6)">100% seguro e gratuito.</b> Suas respostas são confidenciais.</div></div>
+</div>
+
+<div class="card hidden" id="capCard">
+  <div class="cap">
+    <div class="cav">📲</div>
+    <h2>${escHtml(captura.titulo || 'Seu diagnóstico está pronto!')}</h2>
+    <p>${escHtml(captura.subtitulo || 'Informe seus dados para revelar o resultado personalizado.')}</p>
+    <div class="iw"><span class="ii">🇧🇷</span><input class="fi" id="wpp" type="tel" placeholder="(11) 99999-9999" maxlength="15"></div>
+    <div class="iw"><span class="ii">✉️</span><input class="fi" id="eml" type="email" placeholder="Seu melhor e-mail"></div>
+    <button class="bc" onclick="goLoad()">Ver meu diagnóstico agora →</button>
+    <div class="pn">🔒 Sem spam. Você pode cancelar a qualquer momento.</div>
+  </div>
+</div>
+
+<div class="card hidden" id="loadCard">
+  <div class="ls">
+    <div class="sp"></div>
+    <h2>Analisando seu perfil...</h2>
+    <p style="color:var(--muted);font-size:.85rem">Cruzando dados com milhares de outros perfis...</p>
+    <div class="lis">
+      ${loading.map((t,i) => `<div class="li" style="animation-delay:${i*.5}s"><div class="ld"></div><span>${escHtml(t)}</span></div>`).join('')}
+    </div>
+  </div>
+</div>
+
+<div class="card hidden" id="resCard">
+  <div style="text-align:center;padding:28px 26px 0">
+    <div class="rb">✅ Diagnóstico Concluído</div>
+    <div class="rt">${escHtml(presellTitulo)}</div>
+    <p class="rs">Veja abaixo o que identificamos e qual é o seu próximo passo.</p>
+  </div>
+  <img class="ri" src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&q=70" alt="">
+  <div class="rsec">
+    <div class="rst">⚠️ O que está acontecendo com você</div>
+    <div class="db"><p>${presellDiag.replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/\n/g,'</p><p>')}</p></div>
+  </div>
+  <div class="rsec">
+    <div class="rst">🎯 O que os top performers fazem</div>
+    <ul class="cl">${checklistHtml}</ul>
+  </div>
+  <div class="rsec">
+    <div class="rst">💡 A solução</div>
+    <div class="sb2"><p>${presellSolucao.replace(/\*\*(.*?)\*\*/g,'<b>$1</b>')}</p></div>
+  </div>
+  <div class="rcs">
+    <div class="ub"><div class="ud"></div>${escHtml(presellUrgencia)}</div>
+    <button class="rc" onclick="goOffer()">${escHtml(btnTexto)}<small>Clique agora e veja como funciona</small></button>
+  </div>
+</div>
+
+<script>
+const quiz=${quizJson};
+let step=0,ans=[];
+const wh="${webhook}",lv="${linkVendas}";
+function upProg(){
+  const pct=Math.round((step/quiz.length)*100);
+  document.getElementById('pb').style.width=pct+'%';
+  document.getElementById('pp').textContent=pct+'%';
+  document.getElementById('pl').textContent=step<quiz.length?'Pergunta '+(step+1)+' de '+quiz.length:'Diagnóstico pronto!';
+}
+function renderQ(){
+  const q=quiz[step];
+  document.getElementById('qImg').src=q.image;
+  document.getElementById('qBadge').textContent=q.badge;
+  document.getElementById('qQ').textContent=q.question;
+  document.getElementById('qS').textContent=q.sub;
+  document.getElementById('qOpts').innerHTML=q.options.map((o,i)=>
+    \`<button class="opt" onclick="sel(\${i})"><div class="oi">\${o.icon}</div><span>\${o.text}</span></button>\`
+  ).join('');
+  upProg();
+}
+function sel(i){
+  ans.push(quiz[step].options[i].text);
+  document.querySelectorAll('.opt').forEach((b,bi)=>{ if(bi===i)b.style.borderColor='var(--accent)'; });
+  setTimeout(()=>{
+    step++;
+    if(step<quiz.length){
+      const c=document.getElementById('qCard');
+      c.style.opacity='0';c.style.transform='translateY(-8px)';
+      setTimeout(()=>{c.style.transition='all .3s';c.style.opacity='1';c.style.transform='translateY(0)';renderQ();},140);
+    } else {
+      document.getElementById('qCard').classList.add('hidden');
+      document.getElementById('capCard').classList.remove('hidden');
+      document.getElementById('pb').style.width='100%';
+      document.getElementById('pp').textContent='100%';
+      document.getElementById('pl').textContent='Diagnóstico pronto!';
+      const t=document.getElementById('wpp');
+      t.addEventListener('input',()=>{let v=t.value.replace(/\\D/g,'');if(v.length>0)v='('+v;if(v.length>3)v=v.slice(0,3)+') '+v.slice(3);if(v.length>10)v=v.slice(0,10)+'-'+v.slice(10,14);t.value=v;});
+    }
+  },380);
+}
+function goLoad(){
+  document.getElementById('capCard').classList.add('hidden');
+  document.getElementById('loadCard').classList.remove('hidden');
+  if(wh){
+    const payload={wpp:document.getElementById('wpp').value,email:document.getElementById('eml').value,respostas:ans};
+    fetch(wh,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)}).catch(()=>{});
+  }
+  setTimeout(()=>{document.getElementById('loadCard').classList.add('hidden');document.getElementById('resCard').classList.remove('hidden');window.scrollTo({top:0,behavior:'smooth'});},3400);
+}
+function goOffer(){window.location.href=lv||'#';}
+renderQ();
+<\/script>
+</body></html>`;
+}
+
+// ─── DOWNLOAD ──────────────────────────────────────────────────────────────
+function downloadQuiz() {
+  const html = buildQuizHTML();
+  if (!html) { toast('⚠️', 'Gere o quiz primeiro!'); return; }
+  const blob = new Blob([html], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'quiz.html';
+  a.click();
+  toast('⬇️', 'Quiz baixado com sucesso!');
+}
+
+function previewQuiz() {
+  const html = buildQuizHTML();
+  if (!html) { toast('⚠️', 'Gere o quiz primeiro!'); return; }
+  document.getElementById('previewModal').style.display = 'flex';
+  document.getElementById('previewFrame').srcdoc = html;
+}
+function closePreview() {
+  document.getElementById('previewModal').style.display = 'none';
+}
+
+// ─── LINKS ─────────────────────────────────────────────────────────────────
+function copyLink(id) {
+  const val = document.getElementById(id).value;
+  if (!val) { toast('⚠️', 'URL vazia!'); return; }
+  navigator.clipboard.writeText(val).then(() => {
+    const btn = document.querySelector(`[onclick="copyLink('${id}')"]`);
+    if (btn) { btn.textContent = '✓ Copiado!'; btn.classList.add('copied'); setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 2000); }
+    toast('✅', 'Link copiado!');
+  });
+}
+function updateLinks() {}
+
+// ─── CHECKLIST ─────────────────────────────────────────────────────────────
+function renderChecklist() {
+  const items = [
+    { label: 'Produto configurado', check: () => !!document.getElementById('produto')?.value },
+    { label: 'Quiz gerado com IA', check: () => !!generatedQuiz },
+    { label: 'Imagens carregadas', check: () => Object.keys(uploadedImages).length > 0 },
+    { label: 'Link de vendas configurado', check: () => !!document.getElementById('linkVendas')?.value },
+    { label: 'Quiz baixado / publicado', check: () => false },
+  ];
+  const el = document.getElementById('checklist');
+  if (!el) return;
+  el.innerHTML = items.map(it => {
+    const done = it.check();
+    return `
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--surface2);border:1px solid ${done?'rgba(34,197,94,.2)':'var(--border)'};border-radius:10px">
+        <div style="width:22px;height:22px;border-radius:50%;background:${done?'rgba(34,197,94,.15)':'rgba(255,255,255,.05)'};border:1px solid ${done?'rgba(34,197,94,.3)':'var(--border)'};display:flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0;color:${done?'var(--green)':'var(--muted)'}">
+          ${done?'✓':'○'}
+        </div>
+        <span style="font-size:.85rem;color:${done?'var(--white)':'var(--muted)'}">${it.label}</span>
+        ${done?'<span style="margin-left:auto;font-size:.72rem;color:var(--green)">✓ Ok</span>':''}
+      </div>
+    `;
+  }).join('');
+}
+
+// ─── TOAST ─────────────────────────────────────────────────────────────────
+function toast(icon, msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastIcon').textContent = icon;
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// sync vendasUrl <-> linkVendas
+setInterval(() => {
+  const a = document.getElementById('linkVendas')?.value;
+  const b = document.getElementById('vendasUrl');
+  if (b && a && b.value !== a) b.value = a;
+  renderChecklist();
+}, 1000);
+</script>
+</body>
+</html>
